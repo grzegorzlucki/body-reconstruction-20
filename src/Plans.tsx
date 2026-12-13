@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TimerPhaseFields } from "./TimerPhaseFields";
 import { countLabel, searchLabels, ui, message as systemMessage } from "./i18n/config";
 import { useState, useEffect } from "react";
 import {
@@ -229,8 +230,9 @@ export function PlanComposer({
               />
                {ui("Użyj zegara HSR dla tego ćwiczenia")} </label>
             {entry.timer && <div className="timer-settings">
-              {([ ["prepare", "Przygotowanie"], ["move1", "Ruch 1"],
-                ["hold", "Zatrzymanie"], ["move2", "Ruch 2"],
+              <TimerPhaseFields settings={entry.timer} onChange={patch => update(index, { timer: { ...entry.timer!, ...patch } })} />
+              {([ ["prepare", "Przygotowanie"], ["move1", "Góra"],
+                ["hold", "Pauza"], ["move2", "Dół"],
                 ["rest", "Przerwa między seriami"] ] as const).map(([key, label]) =>
                 <label className="timer-field" key={key}>{ui(label)} (s)
                   <input type="number" min={0} max={3600} step={1}

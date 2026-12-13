@@ -3,8 +3,10 @@ import { ui } from "./i18n/config";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import { UnilateralTimerFields } from "./UnilateralTimerFields";
+import { TimerPhaseFields } from "./TimerPhaseFields";
 import {
   formatTimer,
+  customPhaseLabel,
   timerDefaults,
   timerFields,
   timerPosition,
@@ -65,7 +67,7 @@ export function IntervalTimer({ visible, profileId = "default-profile", confirmA
             hold: data.hold_seconds, move2: data.move2_seconds, reps: data.reps,
             sets: data.sets, rest: data.rest_seconds, sound: data.sound,
             unilateral: data.unilateral ?? false, sidePrepare: data.side_prepare_seconds ?? 5,
-            firstSide: data.first_side ?? "L" };
+            firstSide: data.first_side ?? "L", move1Label: data.move1_label ?? "", holdLabel: data.hold_label ?? "", move2Label: data.move2_label ?? "" };
           if (validTimer(next)) setSettings(next);
         }
         setRemoteReady(true);
@@ -83,7 +85,8 @@ export function IntervalTimer({ visible, profileId = "default-profile", confirmA
         hold_seconds: settings.hold, move2_seconds: settings.move2,
         reps: settings.reps, sets: settings.sets, rest_seconds: settings.rest,
         sound: settings.sound, unilateral: settings.unilateral ?? false,
-        side_prepare_seconds: settings.sidePrepare ?? 5, first_side: settings.firstSide ?? "L" });
+        side_prepare_seconds: settings.sidePrepare ?? 5, first_side: settings.firstSide ?? "L",
+        move1_label: settings.move1Label ?? "", hold_label: settings.holdLabel ?? "", move2_label: settings.move2Label ?? "" });
           if (cancelled) return;
           if (error) setMessage(error.message.includes("row-level security")
             ? "Nie można zapisać ustawień zegara na koncie. Sprawdź polityki dostępu do timer_settings w Supabase."
@@ -221,7 +224,7 @@ export function IntervalTimer({ visible, profileId = "default-profile", confirmA
       <div className="heading">
         <p className="eyebrow">{ui("TWÓJ RYTM ĆWICZENIA")}</p>
         <h1>{ui("Zegar HSR")}</h1>
-        <p>{ui("Ruch 1 → zatrzymanie → ruch 2. Ty wybierasz kierunek ruchu.")}</p>
+        <p>{ui("Góra → pauza → dół. Możesz nadać fazom własne nazwy.")}</p>
       </div>
       {message && (
         <p role="status" className="notice">
@@ -237,7 +240,7 @@ export function IntervalTimer({ visible, profileId = "default-profile", confirmA
                 ? ui("UKOŃCZONO")
                 : ui("W TOKU")}
           </p>
-          <h2 aria-live="polite">{ui(position?.phase ?? "")}</h2>
+          <h2 aria-live="polite">{customPhaseLabel(settings, position?.kind) ?? ui(position?.phase ?? "")}</h2>
           {settings.unilateral && <p className="timer-side" role="status">{ui(timerSideLabel(position?.side))}</p>}
           <div
             className="timer-clock"
@@ -315,6 +318,7 @@ export function IntervalTimer({ visible, profileId = "default-profile", confirmA
         >
           <div className="panel">
             <h2>{ui("Ustawienia zegara")}</h2>
+            <TimerPhaseFields settings={settings} onChange={patch => { setSettings(old => ({ ...old, ...patch })); setSettingsDirty(true); }} />
             <p>
                {ui("Czasy w sekundach. Wpisz 0, żeby pominąć fazę ruchu, początkowe przygotowanie lub przerwę. Ostatnie 5 sekund każdej przerwy to przygotowanie do następnej serii.")} </p>
             <div className="timer-settings">

@@ -98,9 +98,9 @@ test("automatic language changes preserve a running timer and preparation phase"
   await page
     .getByLabel("Przygotowanie przed pierwszą serią", { exact: true })
     .fill("0");
-  await page.getByLabel("Ruch 1", { exact: true }).fill("1");
-  await page.getByLabel("Zatrzymanie", { exact: true }).fill("0");
-  await page.getByLabel("Ruch 2", { exact: true }).fill("0");
+  await page.getByLabel("Góra", { exact: true }).fill("1");
+  await page.getByLabel("Pauza", { exact: true }).fill("0");
+  await page.getByLabel("Dół", { exact: true }).fill("0");
   await page.getByLabel("Powtórzenia w serii", { exact: true }).fill("1");
   await page.getByLabel("Liczba serii", { exact: true }).fill("2");
   await page.getByLabel("Przerwa między seriami", { exact: true }).fill("90");

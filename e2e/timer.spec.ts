@@ -1,12 +1,30 @@
 import { openTab, confirmInApp } from "./helpers";
 import { test, expect } from "@playwright/test";
+
+test("custom phase names survive reload and appear while exercising", async ({ page }) => {
+  await page.goto("./?view=timer");
+  await page.getByLabel("Nazwa fazy w górę", { exact: true }).fill("Wspięcie");
+  await page.getByLabel("Nazwa pauzy", { exact: true }).fill("Utrzymaj");
+  await page.getByLabel("Nazwa fazy w dół", { exact: true }).fill("Opuść");
+  await page.getByLabel("Przygotowanie przed pierwszą serią", { exact: true }).fill("0");
+  await page.getByLabel("Dźwięk", { exact: true }).selectOption("silent");
+  await page.reload();
+  await expect(page.getByLabel("Nazwa fazy w górę", { exact: true })).toHaveValue("Wspięcie");
+  await page.clock.install();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Wspięcie", exact: true })).toBeVisible();
+  await page.clock.runFor(3000);
+  await expect(page.getByRole("heading", { name: "Utrzymaj", exact: true })).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(page.getByRole("heading", { name: "Opuść", exact: true })).toBeVisible();
+});
 test("unilateral timer switches sides before resting and preserves its configuration", async ({ page }) => {
   await page.goto("./");
   await openTab(page, "Zegar HSR");
   await page.getByLabel("Przygotowanie przed pierwszą serią", { exact: true }).fill("1");
-  await page.getByLabel("Ruch 1", { exact: true }).fill("1");
-  await page.getByLabel("Zatrzymanie", { exact: true }).fill("0");
-  await page.getByLabel("Ruch 2", { exact: true }).fill("0");
+  await page.getByLabel("Góra", { exact: true }).fill("1");
+  await page.getByLabel("Pauza", { exact: true }).fill("0");
+  await page.getByLabel("Dół", { exact: true }).fill("0");
   await page.getByLabel("Powtórzenia w serii", { exact: true }).fill("5");
   await page.getByLabel("Liczba serii", { exact: true }).fill("2");
   await page.getByLabel("Przerwa między seriami", { exact: true }).fill("7");
@@ -31,7 +49,7 @@ test("unilateral timer switches sides before resting and preserves its configura
   await expect(page.getByRole("timer")).toHaveText(paused!);
   await page.getByRole("button", { name: "Wznów", exact: true }).click();
   await page.clock.runFor(2000);
-  await expect(page.getByRole("heading", { name: "Ruch 1", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Góra", exact: true })).toBeVisible();
   await page.clock.runFor(5000);
   await expect(page.getByRole("heading", { name: "Przerwa", exact: true })).toBeVisible();
   await page.clock.runFor(2000);
@@ -46,9 +64,9 @@ test("timer settings, exact phases, pause, navigation and completion", async ({
   await page.goto("./");
   await openTab(page, "Zegar HSR");
   await page.getByLabel("Przygotowanie przed pierwszą serią", { exact: true }).fill("2");
-  await page.getByLabel("Ruch 1", { exact: true }).fill("2");
-  await page.getByLabel("Zatrzymanie", { exact: true }).fill("0");
-  await page.getByLabel("Ruch 2", { exact: true }).fill("1");
+  await page.getByLabel("Góra", { exact: true }).fill("2");
+  await page.getByLabel("Pauza", { exact: true }).fill("0");
+  await page.getByLabel("Dół", { exact: true }).fill("1");
   await page.getByLabel("Powtórzenia w serii", { exact: true }).fill("2");
   await page.getByLabel("Liczba serii", { exact: true }).fill("2");
   await page.getByLabel("Przerwa między seriami", { exact: true }).fill("3");
@@ -66,7 +84,7 @@ test("timer settings, exact phases, pause, navigation and completion", async ({
   ).toBeVisible();
   await page.clock.runFor(2000);
   await expect(
-    page.getByRole("heading", { name: "Ruch 1", exact: true }),
+    page.getByRole("heading", { name: "Góra", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Pauza", exact: true }).click();
   const paused = await page.getByRole("timer").textContent();
@@ -75,7 +93,7 @@ test("timer settings, exact phases, pause, navigation and completion", async ({
   await page.getByRole("button", { name: "Wznów", exact: true }).click();
   await page.clock.runFor(2000);
   await expect(
-    page.getByRole("heading", { name: "Ruch 2", exact: true }),
+    page.getByRole("heading", { name: "Dół", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Dzisiaj", exact: true }).click();
   await page.clock.runFor(4000);
@@ -100,15 +118,15 @@ test("rejects all zero phases and allows skipping first phase", async ({
 }) => {
   await page.goto("./");
   await openTab(page, "Zegar HSR");
-  for (const label of ["Przygotowanie przed pierwszą serią", "Ruch 1", "Zatrzymanie", "Ruch 2"])
+  for (const label of ["Przygotowanie przed pierwszą serią", "Góra", "Pauza", "Dół"])
     await page.getByLabel(label, { exact: true }).fill("0");
   await expect(
     page.getByRole("button", { name: "Start", exact: true }),
   ).toBeDisabled();
-  await page.getByLabel("Ruch 2", { exact: true }).fill("1");
+  await page.getByLabel("Dół", { exact: true }).fill("1");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Ruch 2", exact: true }),
+    page.getByRole("heading", { name: "Dół", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Zakończ", exact: true }).click();
   await confirmInApp(page);

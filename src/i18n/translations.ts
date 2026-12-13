@@ -1,6 +1,12 @@
 // Source labels are indexed separately from the stable resource keys. They are
 // used only for application UI, never for names or notes loaded from a profile.
 export const translations: [string, string][] = `
+Własne nazwy faz|Custom phase names
+Opcjonalnie. Puste pole przywraca nazwę domyślną.|Optional. Leave a field empty to use its default name.
+Nazwa fazy w górę|Up phase name
+Nazwa pauzy|Hold phase name
+Nazwa fazy w dół|Down phase name
+Góra → pauza → dół. Możesz nadać fazom własne nazwy.|Up → hold → down. You can give each phase a custom name.
 Nakładanie danych|Data overlays
 Ból i treningi na jednym wykresie|Pain and training on one chart
 Dane treningowe|Training data

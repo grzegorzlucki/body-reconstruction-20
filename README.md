@@ -84,6 +84,9 @@ For an **empty project**, run these complete SQL files in order:
 6. `supabase/006_verify.sql` (expects `Installation checks passed`)
 7. `supabase/007_external_activities.sql`
 8. `supabase/008_optional_monitoring.sql`
+9. `supabase/009_timer_phase_labels.sql`
+
+Timer phases default to **Up / Pause / Down**. Enter custom phase names in standalone timer settings or an exercise timer in a plan. Custom names are preserved across language changes and saved with plan/session snapshots. Existing databases must apply `009_timer_phase_labels.sql` before deploying this version to persist standalone timer settings.
 
 File 007 adds external activities and version-7 imports. File 008 allows all monitored areas to be inactive without deleting areas or historical measurements.
 

@@ -104,6 +104,9 @@ export const exerciseIdSchema = z
     "Nieznane ćwiczenie",
   );
 export const exerciseTimerSchema = z.object({
+  move1Label: z.string().max(60).optional(),
+  holdLabel: z.string().max(60).optional(),
+  move2Label: z.string().max(60).optional(),
   prepare: z.number().int().min(0).max(3600),
   move1: z.number().int().min(0).max(3600),
   hold: z.number().int().min(0).max(3600),

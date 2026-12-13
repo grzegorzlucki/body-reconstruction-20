@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ui } from "./i18n/config";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatTimer, timerPosition, timerSideLabel, totalSeconds } from "./intervalTimer";
+import { customPhaseLabel, formatTimer, timerPosition, timerSideLabel, totalSeconds } from "./intervalTimer";
 import { timerForEntry, type PlanEntry, type Session } from "./domain";
 
 type FinishStatus = NonNullable<Session["exerciseProgress"]>[number]["status"];
@@ -82,7 +82,7 @@ export function ExerciseTimer({ entry, savedStatus, disabled, onFinish, confirmA
   return <div className="exercise-timer panel">
     <h3>{ui("Zegar HSR")}</h3>
     {message && <p role="alert">{ui(message)}</p>}
-    <strong>{ui(position?.phase ?? "")}</strong>
+    <strong>{customPhaseLabel(settings, position?.kind) ?? ui(position?.phase ?? "")}</strong>
     {settings.unilateral && <p className="timer-side" role="status">{ui(timerSideLabel(position?.side))}</p>}
     <div className="timer-clock" role="timer" aria-label={ui("Pozostały czas fazy")}>{formatTimer(position?.remaining ?? 0)}</div>
     <p>{ui("Seria")} {position?.set}/{settings.sets}  {ui("· Powtórzenie")} {position?.rep}/{settings.reps}</p>

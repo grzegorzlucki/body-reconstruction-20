@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { exerciseTimerSchema } from "./domain";
 import {
   timerDefaults,
   timerPosition,
@@ -6,6 +7,17 @@ import {
   validTimer,
 } from "./intervalTimer";
 describe("HSR timer", () => {
+  it("keeps custom phase names and uses defaults for blank or old configurations", () => {
+    const s = { ...timerDefaults, prepare: 0, move1Label: "Push", holdLabel: "Stay", move2Label: "Return" };
+    expect(timerPosition(s, 0).phase).toBe("Push");
+    expect(timerPosition(s, 3).phase).toBe("Stay");
+    expect(timerPosition(s, 4).phase).toBe("Return");
+    expect(timerPosition({ ...s, move1Label: "   " }, 0).phase).toBe("Góra");
+    expect(timerPosition({ ...timerDefaults, prepare: 0 }, 0).phase).toBe("Góra");
+    expect(exerciseTimerSchema.parse(s).move1Label).toBe("Push");
+    expect(validTimer({ ...s, holdLabel: "a".repeat(61) })).toBe(false);
+    expect(exerciseTimerSchema.safeParse({ ...s, holdLabel: "a".repeat(61) }).success).toBe(false);
+  });
   it("includes preparation once and only rests between sets", () => {
     const s = { ...timerDefaults, prepare: 0 };
     expect(totalSeconds(s)).toBe(348);

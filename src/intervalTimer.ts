@@ -10,6 +10,9 @@ export type TimerSettings = {
   unilateral?: boolean;
   sidePrepare?: number;
   firstSide?: "L" | "P";
+  move1Label?: string;
+  holdLabel?: string;
+  move2Label?: string;
 };
 export const timerDefaults: TimerSettings = {
   prepare: 5,
@@ -26,9 +29,9 @@ export const timerDefaults: TimerSettings = {
 };
 export const timerFields = [
   ["prepare", "Przygotowanie przed pierwszą serią", 0, 3600],
-  ["move1", "Ruch 1", 0, 3600],
-  ["hold", "Zatrzymanie", 0, 3600],
-  ["move2", "Ruch 2", 0, 3600],
+  ["move1", "Góra", 0, 3600],
+  ["hold", "Pauza", 0, 3600],
+  ["move2", "Dół", 0, 3600],
   ["reps", "Powtórzenia w serii", 1, 100],
   ["sets", "Liczba serii", 1, 100],
   ["rest", "Przerwa między seriami", 0, 3600],
@@ -41,6 +44,7 @@ export function validTimer(s: TimerSettings) {
     ) &&
     s.move1 + s.hold + s.move2 > 0 &&
     typeof s.sound === "boolean" &&
+    [s.move1Label, s.holdLabel, s.move2Label].every(label => label === undefined || (typeof label === "string" && label.length <= 60)) &&
     (s.unilateral === undefined || typeof s.unilateral === "boolean") &&
     (s.sidePrepare === undefined || (Number.isInteger(s.sidePrepare) && s.sidePrepare >= 0 && s.sidePrepare <= 3600)) &&
     (s.firstSide === undefined || s.firstSide === "L" || s.firstSide === "P")
@@ -113,9 +117,9 @@ export function timerPosition(s: TimerSettings, elapsed: number) {
   const rep = Math.floor(t / repTime) + 1;
   t %= repTime;
   for (const [phase, kind, duration] of [
-    ["Ruch 1", "move1", s.move1],
-    ["Zatrzymanie", "hold", s.hold],
-    ["Ruch 2", "move2", s.move2],
+    [s.move1Label?.trim() || "Góra", "move1", s.move1],
+    [s.holdLabel?.trim() || "Pauza", "hold", s.hold],
+    [s.move2Label?.trim() || "Dół", "move2", s.move2],
   ] as const) {
     if (t < duration)
       return { phase, kind, remaining: Math.ceil(duration - t), set, rep, side };
@@ -125,6 +129,10 @@ export function timerPosition(s: TimerSettings, elapsed: number) {
 }
 export function timerSideLabel(side: string | undefined) {
   return side === "L" ? "Lewa strona" : side === "P" ? "Prawa strona" : "Obie strony wykonane";
+}
+/** Custom user text must not pass through UI translation. */
+export function customPhaseLabel(settings: TimerSettings, kind: string | undefined) {
+  return (kind === "move1" ? settings.move1Label : kind === "hold" ? settings.holdLabel : kind === "move2" ? settings.move2Label : undefined)?.trim() || undefined;
 }
 export function formatTimer(seconds: number) {
   return `${Math.floor(seconds / 60)

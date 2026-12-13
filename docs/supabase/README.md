@@ -16,8 +16,9 @@ In Supabase Dashboard → SQL Editor → New query, paste and run each **complet
 | 6 | `supabase/006_verify.sql` | Read-only structural and permission checks; expect `Installation checks passed` |
 | 7 | `supabase/007_external_activities.sql` | External activities, plan association, dedicated save and v7 import RPCs |
 | 8 | `supabase/008_optional_monitoring.sql` | Allows all configured areas to be inactive; preserves history |
+| 9 | `supabase/009_timer_phase_labels.sql` | Custom phase names in account timer settings; existing owner RLS retained |
 
-Existing current projects need only step 7 for external activities. New projects run all seven files; verification file 006 can be rerun afterwards. Backup v7 preserves activities and pain links; older v1–v6 backups remain importable.
+Existing projects apply only missing upgrades: 007 for external activities, 008 for optional monitoring, and 009 for custom timer phase names. New projects run all nine files; verification file 006 can be rerun afterwards. Backup v7 preserves activities, pain links and custom exercise timer names; older v1–v6 backups remain importable.
 
 There is no need to run anything in `supabase/old/` after these files. Do not run this fresh installer against the current database: step 1 deliberately rejects an existing application schema. The installer never drops existing user data. It is not a database reset command. SQL files 001–004 are install-once; 006 is safe to rerun. Each file is transactional, so a failed file rolls back its own changes. Previously completed files remain installed; correct the failed step before continuing.
 
@@ -44,7 +45,7 @@ Keep JWT verification enabled. The function validates the bearer identity and cu
 
 ## Verification
 
-Run `npm run test:sql` locally after `npm ci`. It creates an ephemeral PGlite PostgreSQL database and minimal Auth/Storage interface fixtures, then executes the same six files. It tests actual SQL/RLS, ownership isolation, multiple daily reports, transactional RPCs, keyset pages, rollback, import, session deletion and privileged account cleanup. It simulates permissive default grants to verify explicit revocations. No real project, credentials, production data or network API are used.
+Run `npm run test:sql` locally after `npm ci`. It creates an ephemeral PGlite PostgreSQL database and minimal Auth/Storage interface fixtures, then executes the numbered installation files. It tests actual SQL/RLS, ownership isolation, multiple daily reports, transactional RPCs, keyset pages, rollback, import, timer labels, session deletion and privileged account cleanup. It simulates permissive default grants to verify explicit revocations. No real project, credentials, production data or network API are used.
 
 PGlite does not run Supabase Auth, PostgREST, Edge Functions or object storage. On a disposable Supabase project additionally test registration/login, JWT-backed REST/RPC calls for two accounts, signed avatar URLs, upload constraints, timer settings, backup import/export and account deletion. SQL permission checks alone do not prove the complete hosted flow.
 

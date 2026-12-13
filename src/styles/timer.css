@@ -153,3 +153,6 @@
 .unilateral-timer-fields .profile-config-toggle { margin-bottom: 8px; }
 .unilateral-timer-fields p { margin-bottom: 0; }
 .timer-side { font-size: 20px !important; font-weight: 700; color: var(--color-text); }
+.timer-phase-names { min-width: 0; grid-column: 1 / -1; margin-block: 12px; }
+.timer-phase-names input { min-width: 0; width: 100%; }
+.timer-display h2, .exercise-timer > strong { overflow-wrap: anywhere; }

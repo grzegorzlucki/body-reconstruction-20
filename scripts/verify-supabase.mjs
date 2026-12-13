@@ -52,6 +52,7 @@ try {
     "006_verify",
     "007_external_activities",
     "008_optional_monitoring",
+    "009_timer_phase_labels",
   ]) {
     await pg.exec(readFileSync(`supabase/${name}.sql`, "utf8"));
     console.log(`PASS ${name}`);
@@ -237,6 +238,8 @@ try {
     "INSERT INTO public.timer_settings(profile_id,unilateral,first_side) VALUES ($1,true,$2)",
     [a, "L"],
   );
+  await pg.query("UPDATE public.timer_settings SET move1_label='Push',hold_label='Stay',move2_label='Return' WHERE profile_id=$1", [a]);
+  check((await pg.query("SELECT move1_label FROM public.timer_settings WHERE profile_id=$1", [a])).rows[0].move1_label, "Push");
   check(
     (await pg.query("SELECT unilateral FROM public.timer_settings")).rows[0]
       .unilateral,

@@ -1,5 +1,7 @@
 # Architecture Map
 
+`TimerPhaseFields.tsx` edits optional move1Label/holdLabel/move2Label (60 characters) in standalone and plan timers. Defaults are translated Up/Hold/Down; custom text bypasses translation via customPhaseLabel. Plan/session timer JSON and backups retain labels through exerciseTimerSchema; standalone account settings use three columns added by `supabase/009_timer_phase_labels.sql`. Old configurations without labels remain valid.
+
 Analytics Timeline includes `analytics/ComparisonChart.tsx`: selectable rehabilitation-area pain lines over training bars (sessions, completed sets or ended-session minutes), independent labelled axes and pointer/keyboard daily readout. `overlayData.ts` aggregates daily medians and performed work on local calendar dates, preserves missing values as gaps, and bounds display to 366 days. It uses existing filtered records without additional API calls. Tests: `overlayData.test.ts`, `e2e/analytics.spec.ts`.
 
 History shows charts and their measurement list side by side on wide screens, stacked on smaller screens. Shared selection is keyed by the exact PainLog ID; chart pointer/keyboard selection highlights its list row, and row hover/focus selects the corresponding points across area charts. Both consume the same 50-item expandable slice so list entries never refer to omitted chart records. Analytics daily-median charts retain independent selection.
